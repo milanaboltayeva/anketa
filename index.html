@@ -214,15 +214,15 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
     <div class="chips cityChips" data-name="tcity" data-other="tcity"></div>
   </div>
 
-  <div class="card">
-    <div class="q">Кто едет?</div>
+  <div class="card" id="t_who">
+    <div class="q">Кто едет? <span class="req">*</span></div>
     <div class="step"><div><b>Взрослые</b><small>от 16 лет</small></div>
-      <div class="ctr"><button type="button" data-c="tad" data-d="-1">−</button><span id="tadN">2</span><button type="button" data-c="tad" data-d="1">+</button></div></div>
+      <div class="ctr"><button type="button" data-c="tad" data-d="-1">−</button><span id="tadN">0</span><button type="button" data-c="tad" data-d="1">+</button></div></div>
     <div class="kids" data-k="t"></div>
   </div>
 
   <div class="card" id="t_pass">
-    <div class="q">Загранпаспорт действует ещё 6+ месяцев?</div>
+    <div class="q">Загранпаспорт действует ещё 6+ месяцев? <span class="req">*</span></div>
     <div class="chips" data-name="pass">
       <button type="button" class="chip" data-v="Да, больше 6 месяцев">Да</button>
       <button type="button" class="chip" data-v="Меньше 6 месяцев">Нет, меньше</button>
@@ -231,8 +231,8 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
     <p class="note" id="passNote"></p>
   </div>
 
-  <div class="card">
-    <div class="q">Бюджет <span class="pill">за 1 человека</span></div>
+  <div class="card" id="t_budget">
+    <div class="q">Бюджет <span class="pill">за 1 человека</span> <span class="req">*</span></div>
     <div class="budget" data-b="t"></div>
   </div>
 
@@ -389,7 +389,7 @@ var CITIES = {
   'Россия': ['Москва','Санкт-Петербург','Владивосток','Абакан','Архангельск','Астрахань','Барнаул','Белгород','Благовещенск','Братск','Волгоград','Воронеж','Грозный','Екатеринбург','Иркутск','Казань','Калининград','Кемерово','Краснодар','Красноярск','Магнитогорск','Махачкала','Минеральные Воды','Мурманск','Набережные Челны','Нижневартовск','Нижний Новгород','Новокузнецк','Новосибирск','Омск','Оренбург','Пермь','Ростов-на-Дону','Самара','Саратов','Сочи','Сургут','Томск','Тюмень','Улан-Удэ','Ульяновск','Уфа','Хабаровск','Челябинск','Чита','Южно-Сахалинск','Якутск']
 };
 var hot = {status: ''};
-var cnt = {tad: 2, had: 2};
+var cnt = {tad: 0, had: 2};   // «Кто едет» в анкете — обязательный: сначала 0, человек сам ставит число
 var kids = {t: [], h: []};
 var dates = {dep: '', ret: ''};
 
@@ -586,9 +586,13 @@ $('retBtn').onclick=function(){ openCal(dates.dep ? 'ret' : 'dep'); };
 /* ---------- Взрослые ---------- */
 document.addEventListener('click', function(e){
   var b=e.target.closest('.ctr button'); if(!b) return;
-  var k=b.getAttribute('data-c'); cnt[k]=Math.max(1, Math.min(10, cnt[k]+Number(b.getAttribute('data-d'))));
+  var k=b.getAttribute('data-c'), v=cnt[k]+Number(b.getAttribute('data-d')); cnt[k]= v<1 ? (cnt[k]===0?0:1) : Math.min(10, v);
   $(k+'N').textContent=cnt[k];
+  if(k==='tad' && cnt[k]>0) $('t_who').classList.remove('bad');
 });
+// Выбрал паспорт или бюджет — красная рамка сразу уходит
+document.addEventListener('click', function(e){ if(e.target.closest('#t_pass .chip')) $('t_pass').classList.remove('bad'); });
+document.addEventListener('input', function(e){ if(e.target.closest('#t_budget')) $('t_budget').classList.remove('bad'); });
 
 /* ---------- Дети: «Добавить ребёнка» → возраст кружками → ребёнок добавлен ---------- */
 function ageTxt(a){ a=Number(a); return a===0 ? 'до 1 года' : a+' '+(a===1?'год':(a<5?'года':'лет')); }
@@ -792,10 +796,13 @@ function tripData(){
     need('t_dest', d.dest.length>1),
     need('t_when', exact ? (d.dep && d.ret && d.ret>d.dep) : d.months.length>0),
     need('t_city', d.city.length>1),
+    need('t_who', d.ad>0),
+    need('t_pass', !!d.pass),
+    need('t_budget', d.bmin>0 || d.bmax>0),
     need('t_phone', ph.ok)
   ];
   if(ok.indexOf(false)>=0){ var bad=document.querySelector('.bad'); if(bad) bad.scrollIntoView({behavior:'smooth', block:'center'});
-    toast(!ok[3] && ok[0] && ok[1] && ok[2] ? (ph.value ? 'Проверь номер: не хватает цифр' : 'Напиши номер телефона') : 'Заполни отмеченные поля'); return null; }
+    toast(!ok[6] && ok.slice(0,6).indexOf(false)<0 ? (ph.value ? 'Проверь номер: не хватает цифр' : 'Напиши номер телефона') : 'Заполни отмеченные поля'); return null; }
   return d;
 }
 function hotData(action){
