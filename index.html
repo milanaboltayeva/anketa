@@ -34,6 +34,19 @@ body.lock{overflow:hidden}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--on);box-shadow:0 3px 10px rgba(80,90,40,.22)}
 .chip:active{transform:scale(.96)}
 .chip.dash{border-style:dashed;color:var(--acc)}
+.chip.on,.chip.dash.on{color:#fff;border-style:solid}
+.note{color:var(--muted);font-size:12.5px;font-weight:300;line-height:1.4;margin:12px 2px 0}
+.call{background:var(--soft);border-radius:14px;padding:11px 14px;font-size:13.5px;margin-top:12px}
+.phone{display:flex;align-items:stretch;gap:8px}
+.phone .cc{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer}
+.phone .cc img,.list img{width:22px;height:16px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.phone input{flex:1;min-width:0}
+.phstate{font-size:12px;color:var(--muted);margin:6px 4px 0;min-height:16px}
+.phstate.ok{color:var(--acc)}
+.list button img{vertical-align:-2px;margin-right:10px}
+.list button small{color:var(--muted);margin-left:6px}
+.list button.sel::after{content:' ✓'}
+.sheet .btn{margin-top:12px}
 .circles{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}
 .circles .chip{width:44px;height:44px;padding:0;border-radius:50%;justify-self:center}
 .circles .chip.wide{width:auto;min-width:44px;padding:0 10px;border-radius:999px;grid-column:span 2;justify-self:stretch}
@@ -137,14 +150,14 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 <!-- ================= ЗАЯВКА НА ПОДБОР ================= -->
 <div id="trip" class="hide">
   <div class="hero">
-    <div class="logo">Милана | Таиланд 🌴</div>
     <h1>Подбор путешествия</h1>
-    <p id="tripHello">Заполни за пару минут — Милана подберёт лучшие варианты и напишет лично</p>
+    <p id="tripHello">Чтобы максимально качественно подобрать тебе тур, ответь на несколько вопросов 🌴</p>
   </div>
 
   <div class="card" id="t_dest">
     <div class="q">Куда хочешь поехать? <span class="req">*</span></div>
-    <div class="chips" data-name="dest">
+    <p class="hint">Можно выбрать до 4 стран</p>
+    <div class="chips" data-name="dest" data-multi="1" data-max="4" data-maxmsg="Можно выбрать до 4 стран" data-any="Подберите мне" data-other="country">
       <button type="button" class="chip" data-v="Таиланд">Таиланд</button>
       <button type="button" class="chip" data-v="Вьетнам">Вьетнам</button>
       <button type="button" class="chip" data-v="Малайзия">Малайзия</button>
@@ -156,10 +169,9 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
       <button type="button" class="chip" data-v="ОАЭ">ОАЭ</button>
       <button type="button" class="chip" data-v="Египет">Египет</button>
       <button type="button" class="chip" data-v="Турция">Турция</button>
-      <button type="button" class="chip dash" data-v="Другая страна">Другая страна</button>
+      <button type="button" class="chip dash" data-v="__more">Ещё страны ▾</button>
       <button type="button" class="chip dash" data-v="Подберите мне">✨ Подберите мне</button>
     </div>
-    <input id="destOther" class="mt hide" maxlength="60" placeholder="Напиши страну">
   </div>
 
   <div class="card" id="t_when">
@@ -200,9 +212,20 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 
   <div class="card">
     <div class="q">Кто едет?</div>
-    <div class="step"><div><b>Взрослые</b><small>от 12 лет и старше</small></div>
+    <div class="step"><div><b>Взрослые</b><small>от 16 лет</small></div>
       <div class="ctr"><button type="button" data-c="tad" data-d="-1">−</button><span id="tadN">2</span><button type="button" data-c="tad" data-d="1">+</button></div></div>
     <div class="kids" data-k="t"></div>
+  </div>
+
+  <div class="card" id="t_pass">
+    <div class="q">Загранпаспорт</div>
+    <p class="hint">Действует ещё больше 6 месяцев на момент поездки?</p>
+    <div class="chips" data-name="pass">
+      <button type="button" class="chip" data-v="Да, больше 6 месяцев">Да, больше 6 месяцев</button>
+      <button type="button" class="chip" data-v="Меньше 6 месяцев">Меньше 6 месяцев</button>
+      <button type="button" class="chip" data-v="Ещё нет на руках">Ещё нет на руках</button>
+    </div>
+    <p class="note">Паспорта пока нет? Тур можно оформить и без него — на определённых условиях. Подробнее расскажет Милана.</p>
   </div>
 
   <div class="card">
@@ -212,7 +235,8 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 
   <div class="card">
     <div class="q">Питание</div>
-    <div class="chips" data-name="food" data-multi="1">
+    <p class="hint">Можно выбрать до 2 вариантов</p>
+    <div class="chips" data-name="food" data-multi="1" data-max="2" data-maxmsg="Можно выбрать до 2 вариантов питания">
       <button type="button" class="chip" data-v="Без питания">Без питания</button>
       <button type="button" class="chip" data-v="Завтраки">Завтраки</button>
       <button type="button" class="chip" data-v="Полупансион">Полупансион</button>
@@ -235,32 +259,32 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
   <div class="card">
     <div class="q">Предпочтения</div>
     <p class="hint">Можно несколько</p>
-    <div class="chips" data-name="prefs" data-multi="1">
+    <div class="chips" data-name="prefs" data-multi="1" data-other="prefs">
       <button type="button" class="chip" data-v="Для детей">Для детей</button>
-      <button type="button" class="chip" data-v="Без детей">Без детей</button>
       <button type="button" class="chip" data-v="Тихий">Тихий</button>
       <button type="button" class="chip" data-v="Рядом с инфраструктурой">Рядом с инфраструктурой</button>
       <button type="button" class="chip" data-v="Первая линия">Первая линия</button>
-      <button type="button" class="chip" data-v="Рассмотрю вторую линию, если отель лучше">Рассмотрю вторую линию, если отель лучше</button>
-      <button type="button" class="chip" data-v="Рядом с тусовками">Рядом с тусовками</button>
+      <button type="button" class="chip dash" data-v="__more">Выбрать ещё ▾</button>
     </div>
   </div>
 
   <div class="card" id="t_phone">
     <div class="q">Телефон <span class="req">*</span></div>
-    <input id="phone" type="tel" inputmode="tel" maxlength="25" placeholder="+7 ___ ___ __ __">
-    <label class="small mt">Комментарий — необязательно</label>
-    <textarea id="comment" maxlength="600" placeholder="Например: годовщина свадьбы, хотим вид на море"></textarea>
+    <div class="phone" data-ph="t"></div>
+    <div class="call">📞 Милана созвонится с тобой на 10 минут, чтобы уточнить детали. Это бесплатно.</div>
   </div>
-  <p class="foot">Данные видит только Милана 🔒</p>
+
+  <div class="card">
+    <div class="q">Комментарий <span class="pill">по желанию</span></div>
+    <textarea id="comment" maxlength="600" placeholder="Что сделает отпуск идеальным? Например: летим на годовщину, хотим номер с видом на море и спокойный пляж"></textarea>
+  </div>
+  <p class="foot">Твои данные в безопасности — их видит только Милана 🔒</p>
 </div>
 
 <!-- ================= ГОРЯЩИЕ ТУРЫ ================= -->
 <div id="hot" class="hide">
   <div class="hero">
-    <div class="logo">Милана | Таиланд 🌴</div>
-    <h1>Горящие туры 🔥</h1>
-    <p>Настрой подписку — буду присылать только то, что подходит тебе</p>
+    <h1>Настройка подписки</h1>
   </div>
 
   <div class="card hide" id="hotStatusCard">
@@ -297,7 +321,7 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 
   <div class="card">
     <div class="q">Состав туристов</div>
-    <div class="step"><div><b>Взрослые</b><small>от 12 лет и старше</small></div>
+    <div class="step"><div><b>Взрослые</b><small>от 16 лет</small></div>
       <div class="ctr"><button type="button" data-c="had" data-d="-1">−</button><span id="hadN">2</span><button type="button" data-c="had" data-d="1">+</button></div></div>
     <div class="kids" data-k="h"></div>
   </div>
@@ -326,8 +350,9 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
       <button type="button" class="chip" data-v="Вс">Вс</button>
     </div>
     <div id="moreBox" class="agebox hide">
-      <p>Хочешь получать чаще? Поделись номером телефона — Милана будет присылать горящие туры лично 💬</p>
-      <div class="row"><input id="morePhone" type="tel" inputmode="tel" maxlength="25" placeholder="+7 ___ ___ __ __"><button type="button" class="btn" id="moreSend" style="flex:0 0 auto;width:auto;padding:12px 16px;font-size:15px">Отправить</button></div>
+      <p>Хочешь получать чаще? Оставь номер телефона</p>
+      <div class="phone" data-ph="h"></div>
+      <button type="button" class="btn mt" id="moreSend">Отправить</button>
     </div>
   </div>
 
@@ -378,7 +403,7 @@ function setVals(name, list){ var b=chipBox(name); if(!b) return; Array.prototyp
 document.addEventListener('click', function(e){
   var c = e.target.closest('.chip'); if(!c || !c.parentNode.getAttribute('data-name')) return;
   var box = c.parentNode, name = box.getAttribute('data-name'), v = c.getAttribute('data-v');
-  if(box.getAttribute('data-other') && v==='__more'){ citySheet(name); return; }
+  if(v==='__more'){ var o=box.getAttribute('data-other'); if(o==='country') countrySheet(name); else if(o==='prefs') prefsSheet(name); else citySheet(name); return; }
   if(box.getAttribute('data-multi')){
     var max = Number(box.getAttribute('data-max')||0), any = box.getAttribute('data-any');
     if(max && !c.classList.contains('on') && box.querySelectorAll('.chip.on').length>=max){
@@ -394,8 +419,56 @@ document.addEventListener('click', function(e){
     Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(x){ x.classList.remove('on'); });
     if(!was) c.classList.add('on');
   }
-  if(name==='dest'){ var o=vals('dest')[0]==='Другая страна'; show('destOther', o); if(o) $('destOther').focus(); }
 });
+
+/* ---------- Дополнительные варианты (страны, предпочтения): появляются чипом перед кнопкой «Ещё» ---------- */
+function addExtra(name, v, on){
+  var box=chipBox(name), c=box.querySelector('.chip[data-v="'+v.replace(/"/g,'')+'"]');
+  if(!c){ c=document.createElement('button'); c.type='button'; c.className='chip extra'; c.setAttribute('data-v', v); c.textContent=v; box.insertBefore(c, box.querySelector('[data-v="__more"]')); }
+  c.classList.toggle('on', on);
+  if(!on && c.classList.contains('extra')) c.remove();
+  var any=box.getAttribute('data-any'); if(on && any){ var a=box.querySelector('.chip[data-v="'+any+'"]'); if(a) a.classList.remove('on'); }
+}
+function multiSheet(name, title, groups, ph){
+  var box=chipBox(name), max=Number(box.getAttribute('data-max')||0);
+  openSheet('<h3>'+title+'</h3><input id="mQ" placeholder="'+ph+'" autocomplete="off"><div class="list" id="mList"></div><button type="button" class="btn" id="mDone">Готово</button>');
+  function draw(){
+    var q=$('mQ').value.trim().toLowerCase(), cur=vals(name), h='', found=false;
+    Object.keys(groups).forEach(function(g){
+      var list=groups[g].filter(function(x){ return !q || x.toLowerCase().indexOf(q)>=0; });
+      if(!list.length) return; h+='<h4>'+g+'</h4>';
+      list.forEach(function(x){ if(x.toLowerCase()===q) found=true; h+='<button type="button" data-c="'+esc(x)+'"'+(cur.indexOf(x)>=0?' class="sel"':'')+'>'+esc(x)+'</button>'; });
+    });
+    var raw=$('mQ').value.trim(); raw=raw.charAt(0).toUpperCase()+raw.slice(1);
+    if(raw.length>1 && !h) h='<h4>Нет в списке?</h4><button type="button" class="own" data-c="'+esc(raw)+'">Добавить «'+esc(raw)+'»</button>';
+    $('mList').innerHTML=h || '<p class="hint" style="margin:14px 0">Ничего не нашлось — напиши полностью</p>';
+  }
+  $('mQ').addEventListener('input', draw); draw();
+  $('mList').addEventListener('click', function(e){ var b=e.target.closest('[data-c]'); if(!b) return; var v=b.getAttribute('data-c'), on=vals(name).indexOf(v)<0;
+    if(on && max && vals(name).filter(function(x){ return x!==box.getAttribute('data-any'); }).length>=max){ toast(box.getAttribute('data-maxmsg')||('Можно выбрать до '+max)); return; }
+    addExtra(name, v, on); if(b.classList.contains('own')) $('mQ').value=''; draw(); });
+  $('mDone').onclick=closeSheet;
+}
+var COUNTRIES={
+  'Азия': ['Таиланд','Вьетнам','Малайзия','Китай','Япония','Корея','Шри-Ланка','Индонезия (Бали)','Филиппины','Сингапур','Камбоджа','Лаос','Индия (Гоа)','Непал','Монголия','Тайвань','Гонконг','Макао','Мьянма'],
+  'Ближний Восток': ['ОАЭ','Катар','Оман','Саудовская Аравия','Бахрейн','Иордания','Израиль'],
+  'Острова и пляжи': ['Мальдивы','Сейшелы','Маврикий','Занзибар (Танзания)','Куба','Доминикана','Мексика','Ямайка','Багамы'],
+  'Африка': ['Египет','Тунис','Марокко','Кения','ЮАР'],
+  'Европа': ['Турция','Кипр','Греция','Италия','Испания','Франция','Черногория','Хорватия','Болгария','Португалия','Мальта','Албания','Чехия','Австрия','Германия','Швейцария','Венгрия','Сербия','Великобритания','Нидерланды'],
+  'СНГ и рядом': ['Узбекистан','Казахстан','Кыргызстан','Таджикистан','Грузия','Армения','Азербайджан','Беларусь','Россия'],
+  'Америка': ['США','Канада','Бразилия','Аргентина','Перу']
+};
+function countrySheet(name){ multiSheet(name, 'Страны', COUNTRIES, 'Начни вводить страну'); }
+var PREFS_MORE={
+  'Расположение': ['Первая линия','Вторая линия, если отель лучше','Рядом с инфраструктурой','В центре города','Рядом с магазинами и ТЦ','Рядом с ночной жизнью','Подальше от шумных улиц','Рядом с рынками и кафе','Близко к аэропорту','Рядом с достопримечательностями','В уединённом месте','Рядом с аквапарком','Рядом с парком или природой','Рядом с горами','В пешей доступности от пляжа','На острове'],
+  'Пляж и море': ['Песчаный пляж','Пологий вход в море','Без волн','Своё побережье у отеля','Хорошее место для сноркелинга','Дайвинг рядом','Красивые закаты','Чистая вода и мало людей','Лежаки и полотенца на пляже','Бирюзовая вода для фото'],
+  'Атмосфера': ['Тихий','Без детей','Только для взрослых (18+)','Романтический','Для молодёжи','Тусовочный','Спокойный семейный','Уединённый, без толпы','Бутик-отель','Атмосферный, с характером','Люкс и премиальный сервис','Эко-отель','Отель-курорт, всё на месте'],
+  'С детьми': ['Для детей','Детский клуб и аниматоры','Детский бассейн','Горки в отеле','Детская кроватка в номер','Детское меню','Семейный номер','Две спальни','Няня по запросу','Мелкое море для детей'],
+  'Номер': ['Вид на море','Номер с террасой','Вилла','Вилла с частным бассейном','Номер с выходом к бассейну','Большой номер','Номер с кухней','Ванна в номере','Номер на верхнем этаже','Соединённые номера','Апартаменты'],
+  'В отеле': ['Большой бассейн','Бассейн на крыше','Инфинити-бассейн','Подогреваемый бассейн','СПА и массаж','Фитнес-зал','Йога','Хороший завтрак','Несколько ресторанов','Бар у бассейна','Анимация для взрослых','Теннис','Трансфер включён','Бесплатный Wi-Fi','Новый или недавно отремонтированный','Высокий рейтинг отзывов','Подходит для работы (удалёнка)','Можно с животными'],
+  'Отдых': ['Пляжный отдых','Экскурсии','Шопинг','Гастрономия','Активный отдых','Серфинг','Рыбалка','Гольф','Велнес и детокс','Свадебное путешествие','Медовый месяц','Отдых с друзьями','Праздник или день рождения','Путешествие одной/одному']
+};
+function prefsSheet(name){ multiSheet(name, 'Предпочтения', PREFS_MORE, 'Найти: бассейн, вид на море…'); }
 
 /* ---------- Переключатели ---------- */
 function seg(el, cb){ el.addEventListener('click', function(e){ var b=e.target.closest('button'); if(!b) return;
@@ -513,7 +586,7 @@ function ageTxt(a){ a=Number(a); return a===0 ? 'до 1 года' : a+' '+(a===1
 function drawKids(k){
   var box=document.querySelector('.kids[data-k="'+k+'"]'), h='';
   kids[k].forEach(function(a,i){ h+='<div class="kid"><div><b>Ребёнок</b><small style="display:block;color:var(--muted);font-size:12px">'+ageTxt(a)+'</small></div><button type="button" class="minus" data-rm="'+i+'">−</button></div>'; });
-  if(kids[k].length<6) h+='<button type="button" class="link" data-add="1">＋ Добавить ребёнка</button>';
+  if(kids[k].length<6) h+='<button type="button" class="link" data-add="1">＋ Добавить ребёнка <small style="font-weight:400;color:var(--muted);font-size:12px">до 16 лет</small></button>';
   box.innerHTML=h;
 }
 document.addEventListener('click', function(e){
@@ -521,12 +594,83 @@ document.addEventListener('click', function(e){
   var rm=e.target.closest('[data-rm]'); if(rm){ kids[k].splice(Number(rm.getAttribute('data-rm')),1); drawKids(k); return; }
   if(e.target.closest('[data-add]')){
     var h='<div class="agebox"><p>Укажите возраст ребёнка</p><div class="circles"><button type="button" class="chip wide" data-age="0">до года</button>';
-    for(var a=1;a<=16;a++) h+='<button type="button" class="chip" data-age="'+a+'">'+a+'</button>';
+    for(var a=1;a<=15;a++) h+='<button type="button" class="chip" data-age="'+a+'">'+a+'</button>';
     box.querySelector('[data-add]').outerHTML = h+'</div></div>'; return;
   }
   var ag=e.target.closest('[data-age]'); if(ag){ kids[k].push(Number(ag.getAttribute('data-age'))); drawKids(k); }
 });
 drawKids('t'); drawKids('h');
+
+/* ---------- Телефон: флаг страны по коду, +7 сразу, проверка числа цифр ---------- */
+// [название, ISO для флага, код, мин. цифр, макс. цифр (без кода)]
+var PHONES=[
+  ['Казахстан','kz','7',10,10],['Россия','ru','7',10,10],['Узбекистан','uz','998',9,9],['Кыргызстан','kg','996',9,9],['Таджикистан','tj','992',9,9],
+  ['Туркменистан','tm','993',8,8],['Азербайджан','az','994',9,9],['Армения','am','374',8,8],['Грузия','ge','995',9,9],['Беларусь','by','375',9,9],
+  ['Украина','ua','380',9,9],['Молдова','md','373',8,8],['Таиланд','th','66',8,9],['Вьетнам','vn','84',9,10],['Малайзия','my','60',9,10],
+  ['Индонезия','id','62',9,12],['Китай','cn','86',11,11],['Корея','kr','82',9,10],['Япония','jp','81',10,10],['Индия','in','91',10,10],
+  ['ОАЭ','ae','971',9,9],['Турция','tr','90',10,10],['Египет','eg','20',10,10],['Израиль','il','972',9,9],['Монголия','mn','976',8,8],
+  ['США / Канада','us','1',10,10],['Великобритания','gb','44',10,10],['Германия','de','49',10,11],['Франция','fr','33',9,9],['Италия','it','39',9,10],
+  ['Испания','es','34',9,9],['Польша','pl','48',9,9],['Чехия','cz','420',9,9],['Латвия','lv','371',8,8],['Литва','lt','370',8,8],
+  ['Эстония','ee','372',7,8],['Кипр','cy','357',8,8],['Греция','gr','30',10,10],['Сингапур','sg','65',8,8],['Филиппины','ph','63',10,10],
+  ['Шри-Ланка','lk','94',9,9]
+];
+var phoneSt={};  // k → {c: страна, digits}
+function flag(iso){ return '<img src="https://flagcdn.com/w40/'+iso+'.png" alt="">'; }
+function detect(d, prev){
+  var best=null;
+  PHONES.forEach(function(p){ if(d.indexOf(p[2])===0 && (!best || p[2].length>best[2].length)) best=p; });
+  if(best && best[2]==='7'){                       // +7: Казахстан — номера на 7, Россия — остальные
+    var n=d.charAt(1);
+    if(n) best = PHONES[n==='7' ? 0 : 1]; else if(prev && prev[2]==='7') best=prev;
+  }
+  return best;
+}
+function phoneInit(k){
+  var box=document.querySelector('.phone[data-ph="'+k+'"]');
+  box.innerHTML='<button type="button" class="cc">'+flag('kz')+'<span>+7</span> ▾</button><input type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 777 123 45 67">';
+  box.insertAdjacentHTML('afterend','<div class="phstate" data-phs="'+k+'"></div>');
+  var inp=box.querySelector('input'), st=phoneSt[k]={c:PHONES[0], d:''};
+  function paint(){
+    var c=st.c, nat=st.d.slice(c[2].length), s=document.querySelector('[data-phs="'+k+'"]');
+    box.querySelector('.cc').innerHTML=flag(c[1])+'<span>+'+c[2]+'</span> ▾';
+    if(!nat){ s.textContent=c[0]; s.className='phstate'; return; }
+    var left=c[3]-nat.length;
+    if(left>0){ s.textContent=c[0]+' · ещё '+left+' '+(left===1?'цифра':(left<5?'цифры':'цифр')); s.className='phstate'; }
+    else { s.textContent=c[0]+' · номер полный ✓'; s.className='phstate ok'; }
+  }
+  function format(){
+    var c=st.c, nat=st.d.slice(c[2].length), g;
+    if(c[2]==='7') g=[nat.slice(0,3),nat.slice(3,6),nat.slice(6,8),nat.slice(8,10)];
+    else if(c[4]===9) g=[nat.slice(0,2),nat.slice(2,5),nat.slice(5,7),nat.slice(7)];
+    else g=[nat.slice(0,3),nat.slice(3,6),nat.slice(6)];
+    return '+'+c[2]+(nat?' '+g.filter(String).join(' '):' ');
+  }
+  inp.addEventListener('focus', function(){ if(!st.d){ st.d=st.c[2]; inp.value=format(); } });
+  inp.addEventListener('blur', function(){ if(st.d===st.c[2]){ st.d=''; inp.value=''; paint(); } });
+  inp.addEventListener('input', function(){
+    var d=inp.value.replace(/[^0-9]/g,'');
+    if(d.charAt(0)==='8' && d.length===11 && inp.value.charAt(0)!=='+') d='7'+d.slice(1);  // 8 777… → +7 777…
+    var c=detect(d, st.c) || st.c;
+    if(d.length > c[2].length + c[4]) d=d.slice(0, c[2].length + c[4]);                   // не больше нужного
+    st.c=c; st.d=d; inp.value = d ? format() : ''; paint();
+  });
+  box.querySelector('.cc').onclick=function(){
+    openSheet('<h3>Код страны</h3><input id="pcQ" placeholder="Поиск страны" autocomplete="off"><div class="list" id="pcList"></div>');
+    function draw(){ var q=$('pcQ').value.trim().toLowerCase(), h='';
+      PHONES.forEach(function(p,i){ if(q && p[0].toLowerCase().indexOf(q)<0 && ('+'+p[2]).indexOf(q)<0) return;
+        h+='<button type="button" data-i="'+i+'"'+(p===st.c?' class="sel"':'')+'>'+flag(p[1])+esc(p[0])+'<small>+'+p[2]+'</small></button>'; });
+      $('pcList').innerHTML=h; }
+    $('pcQ').addEventListener('input', draw); draw();
+    $('pcList').onclick=function(e){ var b=e.target.closest('[data-i]'); if(!b) return; var c=PHONES[+b.getAttribute('data-i')];
+      var nat=st.d.slice(st.c[2].length); st.c=c; st.d=c[2]+nat.slice(0,c[4]); inp.value=format(); paint(); closeSheet(); inp.focus(); };
+  };
+  box.get=function(){ var c=st.c, nat=st.d.slice(c[2].length); return {ok: nat.length>=c[3] && nat.length<=c[4], value: nat ? format() : '', country: c[0]}; };
+  box.set=function(v){ var d=String(v||'').replace(/[^0-9]/g,''); if(!d) return; var c=detect(d, null); if(!c) return; st.c=c; st.d=d.slice(0, c[2].length+c[4]); inp.value=format(); paint(); };
+  paint();
+}
+phoneInit('t'); phoneInit('h');
+function phone(k){ return document.querySelector('.phone[data-ph="'+k+'"]').get(); }
+function phoneSet(k, v){ document.querySelector('.phone[data-ph="'+k+'"]').set(v); }
 
 /* ---------- Бюджет за человека: валюта, ползунок, от/до ---------- */
 var RMAX={KZT:2000000, RUB:400000, USD:4000, EUR:3500}, RSIGN={KZT:'₸', RUB:'₽', USD:'$', EUR:'€'};
@@ -580,13 +724,13 @@ function api(fn, data){
 })();
 function fillTrip(r){
   if(r.city && !vals('tcity').length) setCity('tcity', r.city);
-  if(r.phone && !$('phone').value) $('phone').value = r.phone;
+  if(r.phone && !phone('t').value) phoneSet('t', r.phone);
 }
 function openTrip(r){
   show('trip', true); show('bar', true); $('send').textContent='Отправить заявку';
-  if(r.name) $('tripHello').textContent = r.name+', заполни за пару минут — Милана подберёт лучшие варианты и напишет лично';
+  if(r.name) $('tripHello').textContent = r.name+', чтобы максимально качественно подобрать тебе тур, ответь на несколько вопросов 🌴';
   if(r.city) setCity('tcity', r.city);
-  if(r.phone) $('phone').value = r.phone;
+  if(r.phone) phoneSet('t', r.phone);
   syncDays();
 }
 function openHot(r){
@@ -599,7 +743,7 @@ function openHot(r){
   kids.h=(s.kids||[]).map(Number); drawKids('h');
   if(s.stars) setVals('hstars', s.stars);
   if(s.days) setVals('hdays', s.days);
-  if(r.phone) $('morePhone').value=r.phone;
+  if(r.phone) phoneSet('h', r.phone);
   hotStatus();
 }
 function hotStatus(){
@@ -616,18 +760,19 @@ function need(id, ok){ var c=$(id); if(!ok){ c.classList.remove('bad'); void c.o
 function phoneOk(p){ return String(p).replace(/[^0-9]/g,'').length>=10; }
 function tripData(){
   var exact = segVal($('whenSeg'))==='exact', b=budget('t');
-  var d = { dest: vals('dest')[0]||'', destOther: $('destOther').value.trim(), exact: exact, months: vals('months'),
+  var ph=phone('t');
+  var d = { dest: vals('dest').join(', '), exact: exact, months: vals('months'),
     dep: dates.dep, ret: dates.ret, flex: vals('flex')[0]||'', nights: exact ? nights() : Number(vals('days')[0]||0),
     city: vals('tcity')[0]||'', ad: cnt.tad, kids: kids.t.slice(), cur: b.cur, bmin: b.bmin, bmax: b.bmax,
-    food: vals('food'), stars: vals('tstars'), prefs: vals('prefs'), phone: $('phone').value.trim(), comment: $('comment').value.trim() };
+    food: vals('food'), stars: vals('tstars'), prefs: vals('prefs'), pass: vals('pass')[0]||'', phone: ph.value, phoneCountry: ph.country, comment: $('comment').value.trim() };
   var ok = [
-    need('t_dest', d.dest && (d.dest!=='Другая страна' || d.destOther.length>1)),
+    need('t_dest', d.dest.length>1),
     need('t_when', exact ? (d.dep && d.ret && d.ret>d.dep) : d.months.length>0),
     need('t_city', d.city.length>1),
-    need('t_phone', phoneOk(d.phone))
+    need('t_phone', ph.ok)
   ];
   if(ok.indexOf(false)>=0){ var bad=document.querySelector('.bad'); if(bad) bad.scrollIntoView({behavior:'smooth', block:'center'});
-    toast(!ok[3] && ok[0] && ok[1] && ok[2] ? 'Напиши номер телефона' : 'Заполни отмеченные поля'); return null; }
+    toast(!ok[3] && ok[0] && ok[1] && ok[2] ? (ph.value ? 'Проверь номер: не хватает цифр' : 'Напиши номер телефона') : 'Заполни отмеченные поля'); return null; }
   return d;
 }
 function hotData(action){
@@ -671,7 +816,7 @@ $('hOff').addEventListener('click', function(){
   sendHot(hotData('off'));
 });
 $('moreSend').addEventListener('click', function(){
-  var p=$('morePhone').value.trim(); if(!phoneOk(p)){ toast('Проверь номер телефона'); return; }
+  var ph=phone('h'), p=ph.value; if(!ph.ok){ toast(p ? 'Проверь номер: не хватает цифр' : 'Напиши номер телефона'); return; }
   var b=this; b.disabled=true;
   api('appPhone', {phone: p, days: vals('hdays'), city: vals('hcity')[0]||''}).then(function(r){
     b.disabled=false; if(r && r.ok){ show('moreBox', false); toast('Номер у Миланы ✅ Она напишет тебе'); } else toast('Не получилось. Попробуй ещё раз');
