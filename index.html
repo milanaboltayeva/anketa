@@ -298,7 +298,8 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 
   <div class="card">
     <div class="q">Страна отдыха</div>
-    <div class="chips" data-name="hcountries" data-multi="1" data-any="Любые">
+    <p class="hint">Можно выбрать несколько</p>
+    <div class="chips" data-name="hcountries" data-multi="1" data-any="Любые" data-other="country">
       <button type="button" class="chip" data-v="Любые">Любые</button>
       <button type="button" class="chip" data-v="Таиланд">Таиланд</button>
       <button type="button" class="chip" data-v="Вьетнам">Вьетнам</button>
@@ -311,6 +312,7 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
       <button type="button" class="chip" data-v="ОАЭ">ОАЭ</button>
       <button type="button" class="chip" data-v="Египет">Египет</button>
       <button type="button" class="chip" data-v="Турция">Турция</button>
+      <button type="button" class="chip dash" data-v="__more">Ещё страны ▾</button>
     </div>
   </div>
 
@@ -320,7 +322,7 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
   </div>
 
   <div class="card">
-    <div class="q">Состав туристов</div>
+    <div class="q">Кто едет?</div>
     <div class="step"><div><b>Взрослые</b><small>от 16 лет</small></div>
       <div class="ctr"><button type="button" data-c="had" data-d="-1">−</button><span id="hadN">2</span><button type="button" data-c="had" data-d="1">+</button></div></div>
     <div class="kids" data-k="h"></div>
@@ -399,7 +401,8 @@ function fmt(n){ return String(n).replace(/(\d)(?=(\d{3})+$)/g,'$1 '); }
 /* ---------- Чипы ---------- */
 function chipBox(name){ return document.querySelector('[data-name="'+name+'"]'); }
 function vals(name){ var b=chipBox(name); return b ? Array.prototype.map.call(b.querySelectorAll('.chip.on'), function(c){ return c.getAttribute('data-v'); }) : []; }
-function setVals(name, list){ var b=chipBox(name); if(!b) return; Array.prototype.forEach.call(b.querySelectorAll('.chip'), function(c){ c.classList.toggle('on', list.indexOf(c.getAttribute('data-v'))>=0); }); }
+function setVals(name, list){ var b=chipBox(name); if(!b) return; Array.prototype.forEach.call(b.querySelectorAll('.chip'), function(c){ var on=list.indexOf(c.getAttribute('data-v'))>=0; c.classList.toggle('on', on); if(!on && c.classList.contains('extra')) c.remove(); });
+  if(b.querySelector('[data-v="__more"]')) list.forEach(function(v){ if(v && !b.querySelector('.chip[data-v="'+String(v).replace(/"/g,'')+'"]')) addExtra(name, String(v), true); }); }
 document.addEventListener('click', function(e){
   var c = e.target.closest('.chip'); if(!c || !c.parentNode.getAttribute('data-name')) return;
   var box = c.parentNode, name = box.getAttribute('data-name'), v = c.getAttribute('data-v');
@@ -633,7 +636,7 @@ function phoneInit(k){
   function paint(){
     var c=st.c, nat=st.d.slice(c[2].length), s=document.querySelector('[data-phs="'+k+'"]');
     box.querySelector('.cc').innerHTML=flag(c[1])+'<span>+'+c[2]+'</span> ▾';
-    if(!nat){ s.textContent=c[0]; s.className='phstate'; return; }
+    if(!nat){ s.textContent=''; s.className='phstate'; return; }
     var left=c[3]-nat.length;
     if(left>0){ s.textContent=c[0]+' · ещё '+left+' '+(left===1?'цифра':(left<5?'цифры':'цифр')); s.className='phstate'; }
     else { s.textContent=c[0]+' · номер полный'; s.className='phstate ok'; }
