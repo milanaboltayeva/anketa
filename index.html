@@ -36,7 +36,7 @@ body.lock{overflow:hidden}
 .chip.dash{border-style:dashed;color:var(--acc)}
 .chip.on,.chip.dash.on{color:#fff;border-style:solid}
 .note{color:var(--muted);font-size:12.5px;font-weight:300;line-height:1.4;margin:0 2px;max-height:0;opacity:0;overflow:hidden;transition:max-height .35s ease,opacity .3s ease,margin .35s ease}
-.note.show{max-height:80px;opacity:1;margin-top:12px}
+.note.show{max-height:130px;opacity:1;margin-top:12px}
 .call{background:var(--soft);border-radius:14px;padding:11px 14px;font-size:13.5px;margin-top:12px}
 .phone{display:flex;align-items:stretch;gap:8px}
 .phone .cc{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer}
@@ -118,6 +118,7 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;background:var(--bg);border-radius:24px 24px 0 0;z-index:21;padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:slide .25s ease;box-shadow:0 -8px 30px rgba(60,50,20,.15)}
 @keyframes slide{from{transform:translateY(100%)}}
 .handle{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 12px}
+.sheet .x{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--text);font-size:15px;cursor:pointer;line-height:34px;padding:0}
 .sheet h3{margin:0 0 12px;font-size:17px;text-align:center}
 .list{overflow-y:auto;margin:10px -16px 0;padding:0 16px}
 .list h4{margin:16px 0 4px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:12px;color:var(--text);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
@@ -128,8 +129,9 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
 .cal-head b{font-size:16px;font-weight:700}
 .cal-head button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--acc);font-size:18px;cursor:pointer}
 .cal-head button:disabled{opacity:.3}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.cal .wd{font-size:12px;color:var(--muted);padding:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:42px;gap:4px;text-align:center}
+.cal .wd{align-self:center}
+.cal .wd{font-size:12px;color:var(--muted);padding:0}
 .cal button{height:42px;border:0;background:none;color:var(--text);font:inherit;border-radius:14px;cursor:pointer}
 .cal button:disabled{color:#C9C2AE;cursor:default}
 .cal button.in{background:var(--soft);border-radius:8px}
@@ -226,7 +228,7 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
       <button type="button" class="chip" data-v="Меньше 6 месяцев">Нет, меньше</button>
       <button type="button" class="chip" data-v="Ещё нет на руках">Ещё нет на руках</button>
     </div>
-    <p class="note" id="passNote">Тур можно оформить и без него — на определённых условиях. Подробнее расскажет Милана.</p>
+    <p class="note" id="passNote"></p>
   </div>
 
   <div class="card">
@@ -240,9 +242,9 @@ label.small{display:block;font-size:12px;color:var(--muted);margin:0 0 5px 4px}
     <div class="chips" data-name="food" data-multi="1" data-max="2" data-maxmsg="Можно выбрать до 2 вариантов питания">
       <button type="button" class="chip" data-v="Без питания">Без питания</button>
       <button type="button" class="chip" data-v="Завтраки">Завтраки</button>
-      <button type="button" class="chip" data-v="Полупансион">Полупансион</button>
-      <button type="button" class="chip" data-v="Полный пансион">Полный пансион</button>
+      <button type="button" class="chip" data-v="Завтрак + обед">Завтрак + обед</button>
       <button type="button" class="chip" data-v="Всё включено">Всё включено</button>
+      <button type="button" class="chip" data-v="Ultra All Inclusive">Ultra All Inclusive</button>
     </div>
   </div>
 
@@ -450,7 +452,7 @@ function multiSheet(name, title, groups, ph){
   $('mList').addEventListener('click', function(e){ var b=e.target.closest('[data-c]'); if(!b) return; var v=b.getAttribute('data-c'), on=vals(name).indexOf(v)<0;
     if(on && max && vals(name).filter(function(x){ return x!==box.getAttribute('data-any'); }).length>=max){ toast(box.getAttribute('data-maxmsg')||('Можно выбрать до '+max)); return; }
     addExtra(name, v, on); if(b.classList.contains('own')) $('mQ').value=''; draw(); });
-  $('mDone').onclick=closeSheet;
+  tapClose($('mDone'));
 }
 var COUNTRIES={
   'Азия': ['Таиланд','Вьетнам','Малайзия','Китай','Япония','Корея','Шри-Ланка','Индонезия (Бали)','Филиппины','Сингапур','Камбоджа','Лаос','Индия (Гоа)','Непал','Монголия','Тайвань','Гонконг','Макао','Мьянма'],
@@ -530,10 +532,12 @@ function citySheet(name){
 
 /* ---------- Шторка ---------- */
 function openSheet(html){
-  $('sheetRoot').innerHTML='<div class="shade" id="shade"></div><div class="sheet"><div class="handle"></div>'+html+'</div>';
-  document.body.classList.add('lock'); $('shade').onclick=closeSheet;
+  $('sheetRoot').innerHTML='<div class="shade" id="shade"></div><div class="sheet"><div class="handle"></div><button type="button" class="x" id="sheetX" aria-label="Закрыть">✕</button>'+html+'</div>';
+  document.body.classList.add('lock'); $('shade').onclick=closeSheet; tapClose($('sheetX'));
 }
-function closeSheet(){ $('sheetRoot').innerHTML=''; document.body.classList.remove('lock'); }
+function closeSheet(){ if(document.activeElement) document.activeElement.blur(); $('sheetRoot').innerHTML=''; document.body.classList.remove('lock'); }
+// Закрыть с первого касания: срабатывает до того, как спрячется клавиатура и всё сдвинется
+function tapClose(b){ if(!b) return; b.addEventListener('pointerdown', function(e){ e.preventDefault(); closeSheet(); }); b.onclick=closeSheet; }
 
 /* ---------- Календарь ---------- */
 var calMonth, calPick;
@@ -546,7 +550,7 @@ function openCal(which){
   openSheet('<h3 id="calTitle"></h3><div class="cal-head"><button type="button" id="calPrev">‹</button><b id="calName"></b><button type="button" id="calNext">›</button></div><div class="cal" id="calGrid"></div><p class="cal-tip" id="calTip"></p><button type="button" class="btn" id="calDone">Готово</button>');
   $('calPrev').onclick=function(){ calMonth.setMonth(calMonth.getMonth()-1); drawCal(); };
   $('calNext').onclick=function(){ calMonth.setMonth(calMonth.getMonth()+1); drawCal(); };
-  $('calDone').onclick=closeSheet;
+  tapClose($('calDone'));
   $('calGrid').onclick=function(e){ var b=e.target.closest('button[data-d]'); if(!b) return; var v=b.getAttribute('data-d');
     if(calPick==='dep'){ dates.dep=v; if(dates.ret && dates.ret<=v) dates.ret=''; calPick='ret'; }
     else { if(dates.dep && v<=dates.dep){ dates.dep=v; dates.ret=''; calPick='ret'; } else { dates.ret=v; } }
@@ -561,12 +565,14 @@ function drawCal(){
   var h=''; ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(function(w){ h+='<div class="wd">'+w+'</div>'; });
   var first=(new Date(y,m,1).getDay()+6)%7, total=new Date(y,m+1,0).getDate();
   for(var i=0;i<first;i++) h+='<div></div>';
+  var cells=first+total;
   for(var d=1; d<=total; d++){
     var v=iso(new Date(y,m,d)), cls='';
     if(v===dates.dep || v===dates.ret) cls='end'; else if(dates.dep && dates.ret && v>dates.dep && v<dates.ret) cls='in';
     var off = v<today || (calPick==='ret' && dates.dep && v<dates.dep);
     h+='<button type="button" data-d="'+v+'" class="'+cls+'"'+(off?' disabled':'')+'>'+d+'</button>';
   }
+  for(;cells<42;cells++) h+='<div></div>';                 // всегда 6 недель — шторка не прыгает при смене месяца
   $('calGrid').innerHTML=h;
   $('calTip').textContent = calPick==='dep' ? 'Нажми на день вылета' : (dates.ret ? 'Готово! Можно поменять, нажав на другой день' : 'Теперь нажми на день возвращения');
 }
@@ -665,16 +671,25 @@ function phoneInit(k){
       $('pcList').innerHTML=h; }
     $('pcQ').addEventListener('input', draw); draw();
     $('pcList').onclick=function(e){ var b=e.target.closest('[data-i]'); if(!b) return; var c=PHONES[+b.getAttribute('data-i')];
-      var nat=st.d.slice(st.c[2].length); st.c=c; st.d=c[2]+nat.slice(0,c[4]); inp.value=format(); paint(); closeSheet(); inp.focus(); };
+      // Другая страна — номер вводим заново: старые цифры к новому коду не подходят (иначе получался «чужой» полный номер)
+      var same=(c===st.c); st.c=c; if(!same) st.d=c[2]; inp.value=format(); paint(); closeSheet(); inp.focus(); };
   };
-  box.get=function(){ var c=st.c, nat=st.d.slice(c[2].length); return {ok: nat.length>=c[3] && nat.length<=c[4], value: nat ? format() : '', country: c[0]}; };
+  box.get=function(){
+    // Берём номер прямо из поля: после нескольких смен страны внутреннее состояние не должно расходиться с тем, что видно
+    var dv=inp.value.replace(/[^0-9]/g,'');
+    if(!dv) st.d=''; else { var cc=detect(dv, st.c); if(cc && dv.indexOf(cc[2])===0){ st.c=cc; st.d=dv.slice(0, cc[2].length+cc[4]); } }
+    var c=st.c, nat=st.d.slice(c[2].length); return {ok: nat.length>=c[3] && nat.length<=c[4], value: nat ? format() : '', country: c[0]}; };
   box.set=function(v){ var d=String(v||'').replace(/[^0-9]/g,''); if(!d) return; var c=detect(d, null); if(!c) return; st.c=c; st.d=d.slice(0, c[2].length+c[4]); inp.value=format(); paint(); };
   paint();
 }
 phoneInit('t'); phoneInit('h');
-document.querySelector('[data-name=pass]').addEventListener('click', function(){ setTimeout(function(){ $('passNote').classList.toggle('show', vals('pass')[0]==='Ещё нет на руках'); }, 0); });
+var PASS_NOTE={'Меньше 6 месяцев':'Учти: многие страны не впускают, если паспорт заканчивается раньше чем через 6 месяцев после поездки. Милана подскажет, куда можно полететь с твоим паспортом, или поможет успеть его заменить.',
+  'Ещё нет на руках':'Тур можно оформить и без него — на определённых условиях. Подробнее расскажет Милана.'};
+document.querySelector('[data-name=pass]').addEventListener('click', function(){ setTimeout(function(){ var n=PASS_NOTE[vals('pass')[0]]; if(n) $('passNote').textContent=n; $('passNote').classList.toggle('show', !!n); }, 0); });
 function phone(k){ return document.querySelector('.phone[data-ph="'+k+'"]').get(); }
 function phoneSet(k, v){ document.querySelector('.phone[data-ph="'+k+'"]').set(v); }
+// Номер запоминается на телефоне человека — в следующий раз подставится сам
+function phoneMem(v){ try{ if(v) localStorage.setItem('milanaPhone', v); else return localStorage.getItem('milanaPhone')||''; }catch(e){ return ''; } }
 
 /* ---------- Бюджет за человека: валюта, ползунок, от/до ---------- */
 var RMAX={KZT:2000000, RUB:400000, USD:4000, EUR:3500}, RSIGN={KZT:'₸', RUB:'₽', USD:'$', EUR:'€'};
@@ -728,13 +743,17 @@ function api(fn, data){
 })();
 function fillTrip(r){
   if(r.city && !vals('tcity').length) setCity('tcity', r.city);
-  if(r.phone && !phone('t').value) phoneSet('t', r.phone);
+  if(!phone('t').value) phoneSet('t', r.phone || phoneMem());
 }
 function openTrip(r){
   show('trip', true); show('bar', true); $('send').textContent='Отправить заявку';
   if(r.name) $('tripHello').textContent = r.name+', чтобы максимально качественно подобрать тебе тур, ответь на несколько вопросов 🌴';
   if(r.city) setCity('tcity', r.city);
-  if(r.phone) phoneSet('t', r.phone);
+  phoneSet('t', r.phone || phoneMem());
+  // Пришли из «Куда без визы» → страна уже выбрана (…?s=trip&dest=Мальдивы)
+  var dm=location.search.match(/[?&]dest=([^&]+)/);
+  if(dm && !vals('dest').length){ var dv=''; try{ dv=decodeURIComponent(dm[1].replace(/\+/g,' ')).slice(0,40); }catch(e){}
+    if(dv){ if(chipBox('dest').querySelector('.chip[data-v="'+dv.replace(/"/g,'')+'"]')) setVals('dest',[dv]); else addExtra('dest', dv, true); } }
   syncDays();
 }
 function openHot(r){
@@ -747,7 +766,7 @@ function openHot(r){
   kids.h=(s.kids||[]).map(Number); drawKids('h');
   if(s.stars) setVals('hstars', s.stars);
   if(s.days) setVals('hdays', s.days);
-  if(r.phone) phoneSet('h', r.phone);
+  if(!phone('h').value) phoneSet('h', r.phone || phoneMem());
   hotStatus();
 }
 function hotStatus(){
@@ -797,7 +816,7 @@ $('send').addEventListener('click', function(){
   var btn=this; busy=true; btn.disabled=true; btn.textContent='Отправляю…';
   api('appTrip', d).then(function(r){
     busy=false;
-    if(r && r.ok) finish('✅', 'Заявка у Миланы!', 'Она лично подберёт варианты и напишет тебе. Всё уже в чате с ботом 💬');
+    if(r && r.ok){ phoneMem(d.phone); finish('✅', 'Анкета заполнена!', 'Остался один шаг: в чате с ботом выбери, как удобнее обсудить поездку 💬'); }
     else { btn.disabled=false; btn.textContent='Отправить заявку'; toast(r && r.err==='busy' ? 'Заявка уже отправлена 🙌' : 'Не получилось. Попробуй ещё раз'); }
   }, function(){ busy=false; btn.disabled=false; btn.textContent='Отправить заявку'; toast('Нет связи. Попробуй ещё раз'); });
 });
@@ -823,7 +842,7 @@ $('moreSend').addEventListener('click', function(){
   var ph=phone('h'), p=ph.value; if(!ph.ok){ toast(p ? 'Проверь номер: не хватает цифр' : 'Напиши номер телефона'); return; }
   var b=this; b.disabled=true;
   api('appPhone', {phone: p, days: vals('hdays'), city: vals('hcity')[0]||''}).then(function(r){
-    b.disabled=false; if(r && r.ok){ show('moreBox', false); toast('Номер у Миланы ✅ Она напишет тебе'); } else toast('Не получилось. Попробуй ещё раз');
+    b.disabled=false; if(r && r.ok){ phoneMem(p); show('moreBox', false); toast('Номер у Миланы ✅ Она напишет тебе'); } else toast('Не получилось. Попробуй ещё раз');
   }, function(){ b.disabled=false; toast('Нет связи. Попробуй ещё раз'); });
 });
 function finish(icon, title, text){
